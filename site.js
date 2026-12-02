@@ -514,6 +514,24 @@ if (noSound) {
   });
 }
 
+/* ---- Klikkeffekt: en liten ring med gnister rundt pekeren når man trykker på noe klikkbart ---- */
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || !e.target.closest(CLICKABLE)) return;
+    const burst = el("span", "burst");
+    burst.style.left = `${e.clientX}px`;
+    burst.style.top = `${e.clientY}px`;
+    burst.style.setProperty("--turn", `${Math.round(Math.random() * 60)}deg`);
+    for (let i = 0; i < 6; i++) {
+      const spark = el("i");
+      spark.style.setProperty("--a", `${i * 60}deg`);
+      burst.append(spark);
+    }
+    document.body.append(burst);
+    setTimeout(() => burst.remove(), 600);
+  }, { capture: true, passive: true });
+}
+
 let saved = null;
 try { saved = localStorage.getItem("lk-lang"); } catch {}
 setLang(saved || "no");

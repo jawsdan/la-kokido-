@@ -343,3 +343,12 @@ h1.jobs__word { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .product__media, .product__head, .product__desc { animation: none; } }
 /* The tall display type's hit area reaches above its line, so keep the links on top. */
 .product__crumbs { position: relative; z-index: 1; }
+
+/* ---------- Click effect ---------- */
+.burst { position: fixed; z-index: 200; width: 0; height: 0; pointer-events: none; transform: rotate(var(--turn, 0deg)); filter: drop-shadow(0 0 1px rgba(0, 0, 0, .45)); }
+.burst::before { content: ""; position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--white); animation: burst-ring .45s cubic-bezier(.22, 1, .36, 1) forwards; }
+.burst i { position: absolute; left: -2px; top: -6px; width: 4px; height: 12px; border-radius: 4px; background: var(--orange); transform: rotate(var(--a)) translateY(-14px); animation: burst-spark .5s cubic-bezier(.22, 1, .36, 1) forwards; }
+@keyframes burst-ring { from { transform: scale(.3); opacity: 1; } to { transform: scale(2.6); opacity: 0; } }
+@keyframes burst-spark { from { transform: rotate(var(--a)) translateY(-8px) scaleY(.4); opacity: 1; } to { transform: rotate(var(--a)) translateY(-34px) scaleY(1); opacity: 0; } }
+.mcard__link:active .mcard__photo, a.card:active, .chip:active, .nav__link:active { transform: scale(.96); }
+.mcard__photo, .chip, .nav__link { transition: transform .15s; }
