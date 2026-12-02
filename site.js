@@ -136,6 +136,9 @@ const NAV_HTML = `
         <button type="button" data-lang="no">NO</button>
         <button type="button" data-lang="en">EN</button>
       </div>
+      <button type="button" class="nav__sound" id="sound-toggle" aria-pressed="true" aria-label="Lyd">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500H4Z"/><path class="nav__sound-on" d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="nav__sound-off" d="m15.500 9.500 5 5m0-5-5 5"/></svg>
+      </button>
       <span class="nav__rule"></span>
       ${navLink(PAGES[0])}${navLink(PAGES[1])}
     </div>
@@ -255,6 +258,7 @@ function setLang(next) {
   $$("[data-i18n]").forEach((n) => { if (dict[n.dataset.i18n]) n.textContent = dict[n.dataset.i18n]; });
   $$("[data-i18n-ph]").forEach((n) => { if (dict[n.dataset.i18nPh]) n.placeholder = dict[n.dataset.i18nPh]; });
   $$("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  $("#sound-toggle").setAttribute("aria-label", lang === "en" ? "Sound" : "Lyd");
   document.title = (lang === "en" && document.body.dataset.titleEn) || TITLE_NO;
   try { localStorage.setItem("lk-lang", lang); } catch {}
   renderMenu();
@@ -389,6 +393,71 @@ burger.addEventListener("click", () => {
   sheet.hidden = !sheet.hidden;
   burger.setAttribute("aria-expanded", !sheet.hidden);
 });
+
+/* ---- Lyd: et lite «pop» når musen er over noe klikkbart, og et «klikk» ved trykk ----
+   Bare på PC med mus. Nettlesere tillater ikke lyd før besøkeren har klikket eller
+   trykket en tast på siden én gang. */
+const soundBtn = $("#sound-toggle");
+const noSound = matchMedia("(max-width: 640px), (pointer: coarse)").matches;
+let soundOn = true;
+try { soundOn = localStorage.getItem("lk-sound") !== "off"; } catch {}
+let audio = null;
+let lastHover = null;
+let lastBlip = 0;
+
+function wakeAudio() {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx || noSound) return;
+  if (!audio) audio = new Ctx();
+  if (audio.state === "suspended") audio.resume();
+}
+function blip(from, to, dur, vol) {
+  if (!soundOn || !audio || audio.state !== "running") return;
+  const now = audio.currentTime;
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+  const jitter = 1 + (Math.random() * 2 - 1) * 0.06; // litt ulik tone hver gang
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(from * jitter, now);
+  osc.frequency.exponentialRampToValueAtTime(to * jitter, now + dur);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(vol, now + 0.006);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+  osc.connect(gain).connect(audio.destination);
+  osc.start(now);
+  osc.stop(now + dur + 0.02);
+}
+const CLICKABLE = "a, button, .mcard";
+
+if (noSound) {
+  soundBtn.hidden = true;
+} else {
+  soundBtn.setAttribute("aria-pressed", soundOn);
+  soundBtn.addEventListener("click", () => {
+    soundOn = !soundOn;
+    soundBtn.setAttribute("aria-pressed", soundOn);
+    try { localStorage.setItem("lk-sound", soundOn ? "on" : "off"); } catch {}
+    blip(520, 780, 0.09, 0.09);
+  });
+  addEventListener("pointerdown", (e) => {
+    wakeAudio();
+    if (e.target.closest(CLICKABLE)) blip(300, 150, 0.08, 0.12);
+  }, { capture: true, passive: true });
+  addEventListener("keydown", wakeAudio, { capture: true });
+  document.addEventListener("pointerover", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const target = e.target.closest(CLICKABLE);
+    if (target === lastHover) return;
+    lastHover = target;
+    if (!target) return;
+    // Etter et sidebytte kan lyden fortsette uten nytt klikk hvis nettleseren tillater det.
+    if (!audio && navigator.userActivation?.hasBeenActive) wakeAudio();
+    const t0 = performance.now();
+    if (t0 - lastBlip < 45) return;
+    lastBlip = t0;
+    blip(640, 900, 0.07, 0.06);
+  });
+}
 
 let saved = null;
 try { saved = localStorage.getItem("lk-lang"); } catch {}

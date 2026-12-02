@@ -301,3 +301,10 @@ h1.jobs__word { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   .mcard__photo img, .card--photo img, .card--big img { transition: none; transform: none !important; }
 }
+
+/* ---------- Sound switch ---------- */
+.nav__sound { width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: var(--muted); display: grid; place-items: center; cursor: pointer; margin-left: 10px; }
+.nav__sound:hover { background: #2a2a2a; color: var(--white); }
+.nav__sound[aria-pressed="true"] { color: var(--white); }
+.nav__sound[aria-pressed="true"] .nav__sound-off, .nav__sound[aria-pressed="false"] .nav__sound-on { display: none; }
+@media (max-width: 1100px) { .nav__sound { display: none; } }
