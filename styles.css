@@ -289,3 +289,15 @@ h1.jobs__word { margin: 0; }
   .feature { grid-template-columns: 1fr; }
   .feature--flip img { order: 0; }
 }
+
+/* ---------- Menu photos move on hover ---------- */
+.mcard__photo img, .card--photo img, .card--big img { transition: transform .5s cubic-bezier(.34, 1.56, .64, 1); }
+@media (hover: hover) and (pointer: fine) {
+  .mcard:hover .mcard__photo:not(.mcard__photo--empty) img, a.card--photo:hover img { transform: scale(1.09) rotate(-2deg); }
+  .mcard:nth-child(even):hover .mcard__photo:not(.mcard__photo--empty) img { transform: scale(1.09) rotate(2deg); }
+  a.card--big:hover img { transform: scale(1.05) rotate(-2deg); }
+  a.card:hover { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mcard__photo img, .card--photo img, .card--big img { transition: none; transform: none !important; }
+}
