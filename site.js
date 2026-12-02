@@ -292,13 +292,14 @@ $$('[data-count="countries"]').forEach((n) => (n.textContent = countries.length)
 /* ---- Menysiden ---- */
 const slug = (name) => fold(name).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const itemName = (item) => (lang === "en" && item.en_name) || item.name;
-function itemPhoto(item, cls) {
+// large: den skarpe versjonen i assets/menu/large/, brukt på produktsiden.
+function itemPhoto(item, cls, large = false) {
   const photo = el("div", cls + (item.img ? "" : ` ${cls}--empty`));
   const img = el("img");
-  img.src = item.img ? `assets/menu/${item.img}.webp` : "assets/img/icon-512.png";
+  img.src = item.img ? `assets/menu/${large ? "large/" : ""}${item.img}.webp` : "assets/img/icon-512.png";
   img.alt = "";
-  img.width = item.img ? 960 : 512;
-  img.height = item.img ? 540 : 512;
+  img.width = item.img ? (large ? 1920 : 960) : 512;
+  img.height = item.img ? (large ? 1080 : 540) : 512;
   photo.append(img);
   return photo;
 }
@@ -358,7 +359,7 @@ function renderProduct() {
   body.append(find);
 
   const hero = el("section", "product");
-  hero.append(head, itemPhoto(item, "product__media"), body);
+  hero.append(head, itemPhoto(item, "product__media", true), body);
 
   const more = el("section", "section section--beige product-more");
   const wrap = el("div", "container");

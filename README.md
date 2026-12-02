@@ -12,7 +12,7 @@ Det du oftest vil endre står øverst i `site.js`:
 
 - `CONTACT_EMAIL` – adressen operatør-henvendelser sendes til.
 - `LOCATIONS` – én linje per restaurant (navn, adresse, land, kartlenke, valgfri bestillingslenke).
-- `MENU` – kategorier og retter. Bildene ligger i `assets/menu/`.
+- `MENU` – kategorier og retter. Bildene ligger i `assets/menu/` (små, til menykortene) og `assets/menu/large/` (store, til produktsiden). Et nytt bilde må ligge i begge mappene med samme filnavn.
 - `EN` – de engelske tekstene. De norske står i HTML-filene.
 
 Toppmeny, kontaktfelt og bunn er felles for alle sidene og ligger også i `site.js`.
