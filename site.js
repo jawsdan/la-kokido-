@@ -105,7 +105,7 @@ const EN = {
   "c.done": "Your email app should now be open with the message ready. Nothing happened? Write to the address above.",
   "c.note": "The form opens your email app with the message filled in. Nothing is stored on this page.",
   "c.line": "Become an operator Become an operator Become an operator Become an operator Become an operator",
-  "f.w1": "Chicken worth", "f.w2": "the trip.",
+  "f.w1": "Chicken worth", "f.w2": "the trip.", "f.motion": "Motion",
 };
 
 // Korte tekster som settes fra JavaScript.
@@ -213,7 +213,12 @@ const TAIL_HTML = `
       </address>
     </div>
     <p class="t-display footer__word" aria-hidden="true"><span data-i18n="f.w1">Kylling som</span><br><span data-i18n="f.w2">frister.</span></p>
-    <p class="footer__legal">© ${new Date().getFullYear()} La Kokido Fried Chicken</p>
+    <div class="footer__legal">
+      <p>© ${new Date().getFullYear()} La Kokido Fried Chicken</p>
+      <button type="button" class="switch" id="motion-toggle" role="switch" aria-checked="true">
+        <span class="switch__track" aria-hidden="true"></span><span data-i18n="f.motion">Bevegelse</span>
+      </button>
+    </div>
   </div>
 </footer>`;
 
@@ -267,6 +272,7 @@ function setLang(next) {
   renderProduct();
   renderFilters();
   renderLocations();
+  armMotion();
 }
 $$("[data-lang]").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
 
@@ -590,6 +596,85 @@ document.addEventListener("click", (e) => {
 addEventListener("popstate", () => {
   if (pageName(location.pathname) === here) return;
   showPage(new URL(location.href), false).catch(() => location.reload());
+});
+
+/* ---- Bevegelse: bryteren nederst på siden ----
+   Av: siden står stille, bortsett fra det som skjer når man peker og klikker.
+   På: innhold glir inn når det kommer til syne, tall teller opp, den store teksten
+   følger rullingen, og tekstbåndet i det røde feltet driver sakte. */
+const motionBtn = $("#motion-toggle");
+let motionOn = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+try {
+  const stored = localStorage.getItem("lk-motion");
+  if (stored) motionOn = stored === "on";
+} catch {}
+
+const REVEAL = ".section__head, .menu > *, .split > *, .story__head, .story > div, .mcat, .list__title, .list li, .feature > *, .features__cta, .rest__head, .search, .rest__bar, .rest__item, .page__title, .chips--menu, .intro p, .product-more h2, .prefooter__body > *, .footer__top > *";
+let revealer = null;
+
+function countUp(dt) {
+  const match = dt.textContent.match(/^(\d+)(.*)$/);
+  if (!match || dt.dataset.counted) return;
+  dt.dataset.counted = "1";
+  const end = Number(match[1]);
+  const start = performance.now();
+  const step = (now) => {
+    const k = Math.min(1, (now - start) / 900);
+    dt.textContent = Math.round(end * (1 - (1 - k) ** 3)) + match[2];
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+// Gjør klar alt som skal gli inn. Trygt å kalle flere ganger.
+function armMotion() {
+  document.documentElement.dataset.motion = motionOn ? "on" : "off";
+  motionBtn.setAttribute("aria-checked", motionOn);
+  revealer?.disconnect();
+  revealer = null;
+  if (!motionOn) {
+    $$(".rv").forEach((n) => n.classList.remove("rv", "is-in"));
+    return;
+  }
+  revealer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-in");
+      const number = entry.target.matches(".story > div") && entry.target.querySelector("dt");
+      if (number) countUp(number);
+      revealer.unobserve(entry.target);
+    });
+  }, { rootMargin: "0px 0px -8% 0px" });
+  $$(REVEAL).forEach((n) => {
+    if (!n.classList.contains("rv")) {
+      n.classList.add("rv");
+      // søsken kommer etter hverandre, ikke samtidig
+      n.style.setProperty("--i", Math.min([...n.parentElement.children].indexOf(n), 5));
+    }
+    if (!n.classList.contains("is-in")) revealer.observe(n);
+  });
+  onScrollMotion();
+}
+
+// Den store teksten over bildet og i bunnen følger rullingen litt.
+let scrollTick = 0;
+function onScrollMotion() {
+  scrollTick = 0;
+  if (!motionOn) return;
+  $$(".jobs__word, .footer__word").forEach((n) => {
+    const box = n.getBoundingClientRect();
+    if (box.bottom < -200 || box.top > innerHeight + 200) return;
+    const k = (box.top + box.height / 2 - innerHeight / 2) / innerHeight; // -0.5 … 0.5 rundt midten
+    n.style.setProperty("--shift", k.toFixed(3));
+  });
+}
+addEventListener("scroll", () => { scrollTick ||= requestAnimationFrame(onScrollMotion); }, { passive: true });
+addEventListener("resize", onScrollMotion);
+
+motionBtn.addEventListener("click", () => {
+  motionOn = !motionOn;
+  try { localStorage.setItem("lk-motion", motionOn ? "on" : "off"); } catch {}
+  armMotion();
 });
 
 let saved = null;

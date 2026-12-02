@@ -371,3 +371,42 @@ h1.jobs__word { margin: 0; }
   .jobs { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
   .jobs__word { font-size: clamp(8rem, 8.4vw, 13rem); }
 }
+
+/* ---------- Motion switch (footer) ---------- */
+.footer__legal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.switch { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--white); font-weight: 600; font-size: .95rem; cursor: pointer; }
+.switch__track { position: relative; width: 44px; height: 24px; border-radius: 999px; background: #3a3a3a; transition: background-color .2s; flex: none; }
+.switch__track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--white); transition: translate .25s cubic-bezier(.34, 1.56, .64, 1); }
+.switch[aria-checked="true"] .switch__track { background: var(--red); }
+.switch[aria-checked="true"] .switch__track::after { translate: 20px 0; }
+
+/* ---------- Motion on ----------
+   Everything below applies only while the switch is on. With it off the page is still,
+   apart from hover and click feedback. */
+
+/* Content rises into place as it scrolls into view */
+[data-motion="on"] .rv { opacity: 0; translate: 0 32px; transition: opacity .6s cubic-bezier(.22, 1, .36, 1), translate .8s cubic-bezier(.22, 1, .36, 1); transition-delay: calc(var(--i, 0) * 70ms); }
+[data-motion="on"] .rv.is-in { opacity: 1; translate: 0 0; }
+
+/* Front page: the photo breathes, the headline rises line by line */
+[data-motion="on"] .hero__card img { animation: m-zoom 16s ease-in-out infinite alternate; }
+[data-motion="on"] .hero__title span { display: inline-block; animation: m-rise .9s cubic-bezier(.22, 1, .36, 1) both; }
+[data-motion="on"] .hero__title span:last-child { animation-delay: .14s; }
+[data-motion="on"] .card--big img { animation: m-bob 3.6s ease-in-out infinite alternate; }
+
+/* Page titles and the product name rise in */
+[data-motion="on"] .intro .page__title, [data-motion="on"] h1.jobs__word span { display: inline-block; animation: m-rise .9s cubic-bezier(.22, 1, .36, 1) both; }
+[data-motion="on"] h1.jobs__word span:last-child { animation-delay: .14s; }
+
+/* The big words follow the scroll a little; --shift is set from site.js */
+[data-motion="on"] .jobs__word { translate: 0 calc(var(--shift, 0) * -70px); }
+[data-motion="on"] .footer__word { background-position: 60% calc(45% + var(--shift, 0) * 60%); }
+
+/* The diagonal text band drifts */
+[data-motion="on"] .prefooter__lines span { animation: m-drift 14s ease-in-out infinite alternate; }
+[data-motion="on"] .prefooter__lines span:nth-child(2) { animation-direction: alternate-reverse; }
+
+@keyframes m-zoom { from { scale: 1; } to { scale: 1.08; } }
+@keyframes m-rise { from { opacity: 0; translate: 0 .6em; rotate: -3deg; } }
+@keyframes m-bob { from { translate: 0 -7px; } to { translate: 0 7px; } }
+@keyframes m-drift { from { translate: 0 0; } to { translate: -9% 0; } }
