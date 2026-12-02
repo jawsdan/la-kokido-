@@ -11,7 +11,7 @@ Ren HTML, CSS og JavaScript uten byggesteg. Legg mappen på en hvilken som helst
 Det du oftest vil endre står øverst i `site.js`:
 
 - `CONTACT_EMAIL` – adressen operatør-henvendelser sendes til.
-- `LOCATIONS` – én linje per restaurant (navn, adresse, land, kartlenke, valgfri bestillingslenke).
+- `LOCATIONS` – én linje per restaurant (navn, adresse, land, valgfri bestillingslenke). «Kart»-knappen lages av adressen.
 - `MENU` – kategorier og retter. Bildene ligger i `assets/menu/` (små, til menykortene) og `assets/menu/large/` (store, til produktsiden). Et nytt bilde må ligge i begge mappene med samme filnavn.
 - `EN` – de engelske tekstene. De norske står i HTML-filene.
 

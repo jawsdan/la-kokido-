@@ -6,20 +6,22 @@
 const CONTACT_EMAIL = "operator@example.com"; // TODO: bytt til Gmail-adressen deres
 
 // Restauranter. Én linje per restaurant. order: valgfri lenke til nettbestilling.
+// «Kart»-knappen åpner Google Maps på adressen som står her, så rett adressen og kartet følger med.
+// map: valgfri egen kartlenke hvis en restaurant trenger det.
 const LOCATIONS = [
-  { name: "Campino La Kokido", street: "Pindsleveien 11", city: "3221 Sandefjord", country: "NO", map: "https://www.google.com/maps/search/?api=1&query=Pindsleveien+11%2C+3221+Sandefjord%2C+Norway", order: "https://campinopizza.agiorder.no/" },
-  { name: "Amigos La Kokido Fredrikstad", street: "Hollendergata 2", city: "1607 Fredrikstad", country: "NO", map: "https://maps.app.goo.gl/7BS56gHSAH2Eeyf37", order: "https://amigoskebab.no/" },
-  { name: "Amigos La Kokido Rygge", street: "Ryggeraet 49", city: "1580 Rygge", country: "NO", map: "https://maps.app.goo.gl/YoYBwwg3MNhXcWaH6", order: "https://www.foodbooking.com/" },
-  { name: "Kronstad La Kokido", street: "Bjørnsons gate 5", city: "Bergen", country: "NO", map: "https://maps.app.goo.gl/XXcqxjcdTrpKXDJ89" },
-  { name: "La Kokido Prime Chicken & Grill", street: "Prinsens gate 6D", city: "1530 Moss", country: "NO", map: "https://maps.app.goo.gl/8FHRqegZroCJVCTj6" },
-  { name: "Livorno La Kokido", street: "Frederik Stangs gate 1", city: "3160 Stokke", country: "NO", map: "https://maps.app.goo.gl/oET7gAyPneJo5BYJ7" },
-  { name: "Caylos Drammen", street: "Griffenfelds gate 3", city: "3045 Drammen", country: "NO", map: "https://maps.app.goo.gl/EBDrzLb5TpcpNmtw5" },
-  { name: "Caylos Tønsberg", street: "Rambergveien 45", city: "3115 Tønsberg", country: "NO", map: "https://maps.app.goo.gl/UXUjkyzERZVqmHB16" },
-  { name: "La Kokido Haugesund", street: "Skjoldavegen 68", city: "5519 Haugesund", country: "NO", map: "https://share.google/6sfuYmQJ18Uolrnjy" },
-  { name: "Kuku Chicken 2 Mars", street: "36 Rue de Rome", city: "Casablanca 20250", country: "MA", map: "https://share.google/hb6we7k6vnLeOYKi7" },
-  { name: "Kuku Chicken Bouskoura", street: "", city: "Bouskoura", country: "MA", map: "https://share.google/8SvF1T4cqgLxA0S5j" },
-  { name: "Kuku Chicken Gauthier", street: "Gauthier", city: "Casablanca", country: "MA", map: "https://share.google/mSmHHFBPL7WcYu5HZ" },
-  { name: "Kuku Chicken Oulfa", street: "Oulfa", city: "Casablanca", country: "MA", map: "https://www.google.com/maps/search/?api=1&query=Kuku+Chicken+Oulfa+Casablanca" },
+  { name: "Campino La Kokido", street: "Pindsleveien 11", city: "3221 Sandefjord", country: "NO", order: "https://campinopizza.agiorder.no/" },
+  { name: "Amigos La Kokido Fredrikstad", street: "Hollendergata 2", city: "1607 Fredrikstad", country: "NO", order: "https://amigoskebab.no/" },
+  { name: "Amigos La Kokido Rygge", street: "Ryggeraet 49", city: "1580 Rygge", country: "NO", order: "https://www.foodbooking.com/" },
+  { name: "Kronstad La Kokido", street: "Bjørnsons gate 5", city: "Bergen", country: "NO" },
+  { name: "La Kokido Prime Chicken & Grill", street: "Prinsens gate 6D", city: "1530 Moss", country: "NO" },
+  { name: "Livorno La Kokido", street: "Frederik Stangs gate 1", city: "3160 Stokke", country: "NO" },
+  { name: "Caylos Drammen", street: "Griffenfelds gate 3", city: "3045 Drammen", country: "NO" },
+  { name: "Caylos Tønsberg", street: "Rambergveien 45", city: "3115 Tønsberg", country: "NO" },
+  { name: "La Kokido Haugesund", street: "Skjoldavegen 68", city: "5519 Haugesund", country: "NO" },
+  { name: "Kuku Chicken 2 Mars", street: "36 Rue de Rome", city: "Casablanca 20250", country: "MA" },
+  { name: "Kuku Chicken Bouskoura", street: "", city: "Bouskoura", country: "MA" },
+  { name: "Kuku Chicken Gauthier", street: "Gauthier", city: "Casablanca", country: "MA" },
+  { name: "Kuku Chicken Oulfa", street: "Oulfa", city: "Casablanca", country: "MA" },
 ];
 
 // Menyen. img er filnavnet i assets/menu/ (uten .webp). Uten img vises logoen.
@@ -401,6 +403,12 @@ function renderFilters() {
     })
   );
 }
+// Google Maps-søk på gateadressen. Uten gatenummer søkes det på navnet i stedet.
+function mapUrl(l) {
+  const hasNumber = /\d/.test(l.street);
+  const parts = hasNumber ? [l.street, l.city, UI.en[l.country]] : [l.name, l.street, l.city, UI.en[l.country]];
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(parts.filter(Boolean).join(", "))}`;
+}
 function renderLocations() {
   const list = $("#loc-list");
   if (!list) return;
@@ -416,7 +424,7 @@ function renderLocations() {
       const body = el("div");
       body.append(el("h3", "", l.name), el("p", "", [l.street, l.city, t(l.country)].filter(Boolean).join(", ")));
       const actions = el("div", "rest__actions");
-      actions.append(link(l.map, "pill pill--dark pill--sm", t("map")));
+      actions.append(link(l.map || mapUrl(l), "pill pill--dark pill--sm", t("map")));
       if (l.order) actions.append(link(l.order, "pill pill--red pill--sm", t("order")));
       li.append(body, actions);
       return li;
