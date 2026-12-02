@@ -121,7 +121,8 @@ const UI = {
 ------------------------------------------------------------------- */
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-7.200 7-12a7 7 0 1 0-14 0c0 4.800 7 12 7 12Z"/><circle cx="12" cy="9" r="2.500"/></svg>';
 const PAGES = [["meny.html", "nav.menu", "Meny"], ["ravarer.html", "nav.raw", "Råvarene"], ["operator.html", "nav.operator", "Bli operatør"], ["restauranter.html", "nav.restaurants", "Restauranter"]];
-const here = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+const pageName = (path) => (path.split("/").pop() || "index.html").toLowerCase();
+let here = pageName(location.pathname);
 const navLink = ([href, key, text], cls = "nav__link") =>
   `<a class="${cls}" href="${href}" data-i18n="${key}"${href === here || (href === "meny.html" && here === "produkt.html") ? ' aria-current="page"' : ""}>${text}</a>`;
 
@@ -249,7 +250,8 @@ function link(href, cls, text) {
 /* ---- Språk ---- */
 const NO = {};
 $$("[data-i18n]").forEach((n) => (NO[n.dataset.i18n] ??= n.textContent));
-const TITLE_NO = document.title;
+let titleNo = document.title;
+let titleEn = document.body.dataset.titleEn || "";
 
 function setLang(next) {
   lang = next === "en" ? "en" : "no";
@@ -259,7 +261,7 @@ function setLang(next) {
   $$("[data-i18n-ph]").forEach((n) => { if (dict[n.dataset.i18nPh]) n.placeholder = dict[n.dataset.i18nPh]; });
   $$("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === lang));
   $("#sound-toggle").setAttribute("aria-label", lang === "en" ? "Sound" : "Lyd");
-  document.title = (lang === "en" && document.body.dataset.titleEn) || TITLE_NO;
+  document.title = (lang === "en" && titleEn) || titleNo;
   try { localStorage.setItem("lk-lang", lang); } catch {}
   renderMenu();
   renderProduct();
@@ -286,8 +288,11 @@ $("#copy-email").addEventListener("click", async (e) => {
 
 /* ---- Tall på forsiden ---- */
 const countries = [...new Set(LOCATIONS.map((l) => l.country))];
-$$('[data-count="total"]').forEach((n) => (n.textContent = LOCATIONS.length));
-$$('[data-count="countries"]').forEach((n) => (n.textContent = countries.length));
+function fillCounts() {
+  $$('[data-count="total"]').forEach((n) => (n.textContent = LOCATIONS.length));
+  $$('[data-count="countries"]').forEach((n) => (n.textContent = countries.length));
+}
+fillCounts();
 
 /* ---- Menysiden ---- */
 const slug = (name) => fold(name).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -333,10 +338,11 @@ function renderMenu() {
 }
 
 /* ---- Produktsiden: produkt.html#navn-pa-retten ---- */
+let pageHash = location.hash; // hvilket produkt som vises
 function renderProduct() {
   const root = $("#product-root");
   if (!root) return;
-  const id = decodeURIComponent(location.hash.slice(1));
+  const id = decodeURIComponent(pageHash.slice(1));
   const cat = MENU.find((c) => c.items.some((i) => slug(i.name) === id));
   if (!cat) { location.replace("meny.html"); return; }
   const item = cat.items.find((i) => slug(i.name) === id);
@@ -370,7 +376,10 @@ function renderProduct() {
 
   root.replaceChildren(hero, ...(cat.items.length > 1 ? [more] : []));
 }
-addEventListener("hashchange", () => { if ($("#product-root")) { renderProduct(); scrollTo(0, 0); } });
+addEventListener("hashchange", () => {
+  pageHash = location.hash;
+  if ($("#product-root")) { renderProduct(); scrollTo(0, 0); }
+});
 
 /* ---- Restaurantsiden ---- */
 function renderFilters() {
@@ -410,7 +419,7 @@ function renderLocations() {
   $("#loc-empty").hidden = shown.length > 0;
   $("#loc-count").textContent = `${shown.length} ${shown.length === 1 ? t("one") : t("many")}`;
 }
-$("#loc-search")?.addEventListener("input", renderLocations);
+document.addEventListener("input", (e) => { if (e.target.id === "loc-search") renderLocations(); });
 
 /* ---- Operatør-skjema: åpner besøkerens e-postprogram med meldingen ferdig utfylt ---- */
 const form = $("#operator-form");
@@ -532,6 +541,56 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     setTimeout(() => burst.remove(), 600);
   }, { capture: true, passive: true });
 }
+
+/* ---- Sidebytte uten ny innlasting ----
+   Lenker mellom sidene henter bare innholdet i <main> og bytter det ut. Toppmenyen blir
+   stående, så lyden og lydvalget fortsetter uten avbrudd. Går noe galt, lastes siden
+   på vanlig måte. */
+function markCurrent() {
+  $$("#nav a[data-i18n]").forEach((a) => {
+    const href = a.getAttribute("href");
+    const on = href === here || (href === "meny.html" && here === "produkt.html");
+    if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+}
+async function showPage(url, push) {
+  const res = await fetch(url.pathname);
+  if (!res.ok) throw new Error(res.status);
+  const doc = new DOMParser().parseFromString(await res.text(), "text/html");
+  const next = doc.querySelector("main");
+  if (!next) throw new Error("no main");
+  $("#main").replaceWith(document.adoptNode(next));
+  titleNo = doc.title;
+  titleEn = doc.body.dataset.titleEn || "";
+  if (push) { try { history.pushState({}, "", url.pathname + url.hash); } catch {} }
+  here = pageName(url.pathname);
+  pageHash = url.hash;
+  markCurrent();
+  sheet.hidden = true;
+  burger.setAttribute("aria-expanded", "false");
+  $$("#main [data-i18n]").forEach((n) => (NO[n.dataset.i18n] ??= n.textContent));
+  fillCounts();
+  activeCountry = "all";
+  lastHover = null;
+  setLang(lang);
+  const target = url.hash && document.getElementById(decodeURIComponent(url.hash.slice(1)));
+  if (target && here !== "produkt.html") target.scrollIntoView({ behavior: "instant" });
+  else scrollTo({ top: 0, behavior: "instant" });
+}
+const isPage = (path) => path.endsWith(".html") || path.endsWith("/");
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("a");
+  if (!a || a.target || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const url = new URL(a.href, location.href);
+  if (url.origin !== location.origin || !isPage(url.pathname)) return;
+  if (pageName(url.pathname) === here) return; // samme side: vanlig hopp til anker
+  e.preventDefault();
+  showPage(url, true).catch(() => { location.href = url.href; });
+});
+addEventListener("popstate", () => {
+  if (pageName(location.pathname) === here) return;
+  showPage(new URL(location.href), false).catch(() => location.reload());
+});
 
 let saved = null;
 try { saved = localStorage.getItem("lk-lang"); } catch {}
