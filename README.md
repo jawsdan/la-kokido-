@@ -16,3 +16,7 @@ Det du oftest vil endre står øverst i `site.js`:
 - `EN` – de engelske tekstene. De norske står i HTML-filene.
 
 Toppmeny, kontaktfelt og bunn er felles for alle sidene og ligger også i `site.js`.
+
+## Når du endrer `styles.css` eller `site.js`
+
+HTML-filene laster dem med et versjonsnummer (`styles.css?v=...`). Bytt tallet i alle HTML-filene når du endrer en av de to filene, ellers kan besøkende få den gamle versjonen fra nettleserens mellomlager.
