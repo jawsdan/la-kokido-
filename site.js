@@ -48,6 +48,7 @@ const MENU = [
   ] },
   { id: "tilbehor", no: "Tilbehør", en: "Sides", items: [
     { name: "Pommes frites", en_name: "Fries", img: "pommes-frites" },
+    { name: "Søtpotetfries", en_name: "Sweet potato fries", img: "sotpotetfries" },
     { name: "Løkringer", en_name: "Onion rings" },
     { name: "Potetkuler", en_name: "Potato balls" },
     { name: "Mozzarella Sticks", img: "mozzarella-sticks" },
