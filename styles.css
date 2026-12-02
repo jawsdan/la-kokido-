@@ -410,3 +410,20 @@ h1.jobs__word { margin: 0; }
 @keyframes m-rise { from { opacity: 0; translate: 0 .6em; rotate: -3deg; } }
 @keyframes m-bob { from { translate: 0 -7px; } to { translate: 0 7px; } }
 @keyframes m-drift { from { translate: 0 0; } to { translate: -9% 0; } }
+
+/* ---------- Top bar turns into a floating pill once the page is scrolled ---------- */
+.nav { transition: background-color .3s cubic-bezier(.22, 1, .36, 1), padding .3s cubic-bezier(.22, 1, .36, 1); }
+.nav__bar { width: 100%; background: var(--black); transition: height .3s cubic-bezier(.22, 1, .36, 1), width .3s cubic-bezier(.22, 1, .36, 1), padding .3s cubic-bezier(.22, 1, .36, 1), border-radius .3s cubic-bezier(.22, 1, .36, 1), background-color .3s, box-shadow .3s; }
+.nav__logo img { transition: height .3s cubic-bezier(.34, 1.56, .64, 1); }
+.nav.is-stuck { background: transparent; padding-top: 10px; pointer-events: none; }
+.nav.is-stuck .nav__bar { pointer-events: auto; height: 64px; width: min(calc(100% - 96px), 1184px); padding-inline: 24px 10px; border-radius: 999px; background: rgba(17, 17, 17, .78); -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7); box-shadow: 0 12px 34px rgba(0, 0, 0, .28), inset 0 0 0 1px rgba(255, 255, 255, .09); }
+.nav.is-stuck .nav__logo img { height: 48px; }
+.nav.is-stuck .nav__find { margin-left: 4px; }
+.nav.is-stuck .sheet { pointer-events: auto; margin: 8px 12px 0; border: 0; border-radius: 26px; background: rgba(17, 17, 17, .9); -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7); box-shadow: 0 12px 34px rgba(0, 0, 0, .28); }
+@media (max-width: 1100px) {
+  .nav.is-stuck { padding-top: 8px; }
+  .nav.is-stuck .nav__bar { height: 56px; width: calc(100% - 24px); padding-inline: 6px; }
+  .nav.is-stuck .nav__logo img { height: 40px; }
+  .nav.is-stuck .nav__round { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .nav, .nav__bar, .nav__logo img { transition: none; } }

@@ -460,6 +460,16 @@ form.addEventListener("submit", (e) => {
   $("#form-done").hidden = false;
 });
 
+/* ---- Toppmenyen blir en svevende pille når man ruller ned ---- */
+const navEl = $("#nav");
+let navTick = 0;
+function updateNav() {
+  navTick = 0;
+  navEl.classList.toggle("is-stuck", scrollY > 24);
+}
+addEventListener("scroll", () => { navTick ||= requestAnimationFrame(updateNav); }, { passive: true });
+updateNav();
+
 /* ---- Mobilmeny ---- */
 const burger = $("#burger");
 const sheet = $("#sheet");
