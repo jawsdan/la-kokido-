@@ -123,7 +123,7 @@ const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-7.200
 const PAGES = [["meny.html", "nav.menu", "Meny"], ["ravarer.html", "nav.raw", "Råvarene"], ["operator.html", "nav.operator", "Bli operatør"], ["restauranter.html", "nav.restaurants", "Restauranter"]];
 const here = (location.pathname.split("/").pop() || "index.html").toLowerCase();
 const navLink = ([href, key, text], cls = "nav__link") =>
-  `<a class="${cls}" href="${href}" data-i18n="${key}"${href === here ? ' aria-current="page"' : ""}>${text}</a>`;
+  `<a class="${cls}" href="${href}" data-i18n="${key}"${href === here || (href === "meny.html" && here === "produkt.html") ? ' aria-current="page"' : ""}>${text}</a>`;
 
 const NAV_HTML = `
   <div class="nav__bar">
@@ -262,6 +262,7 @@ function setLang(next) {
   document.title = (lang === "en" && document.body.dataset.titleEn) || TITLE_NO;
   try { localStorage.setItem("lk-lang", lang); } catch {}
   renderMenu();
+  renderProduct();
   renderFilters();
   renderLocations();
 }
@@ -289,18 +290,27 @@ $$('[data-count="total"]').forEach((n) => (n.textContent = LOCATIONS.length));
 $$('[data-count="countries"]').forEach((n) => (n.textContent = countries.length));
 
 /* ---- Menysiden ---- */
-function menuCard(item) {
-  const li = el("li", "mcard");
-  const photo = el("div", "mcard__photo" + (item.img ? "" : " mcard__photo--empty"));
+const slug = (name) => fold(name).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const itemName = (item) => (lang === "en" && item.en_name) || item.name;
+function itemPhoto(item, cls) {
+  const photo = el("div", cls + (item.img ? "" : ` ${cls}--empty`));
   const img = el("img");
   img.src = item.img ? `assets/menu/${item.img}.webp` : "assets/img/icon-512.png";
   img.alt = "";
-  img.loading = "lazy";
   img.width = item.img ? 960 : 512;
   img.height = item.img ? 540 : 512;
   photo.append(img);
-  li.append(photo, el("h3", "", (lang === "en" && item.en_name) || item.name));
-  if (item[lang]) li.append(el("p", "", item[lang]));
+  return photo;
+}
+// Et kort på menyen. Trykk åpner produktsiden med beskrivelsen.
+function menuCard(item) {
+  const li = el("li", "mcard");
+  const a = el("a", "mcard__link");
+  a.href = `produkt.html#${slug(item.name)}`;
+  const photo = itemPhoto(item, "mcard__photo");
+  photo.firstChild.loading = "lazy";
+  a.append(photo, el("h3", "", itemName(item)));
+  li.append(a);
   return li;
 }
 function renderMenu() {
@@ -320,6 +330,46 @@ function renderMenu() {
     })
   );
 }
+
+/* ---- Produktsiden: produkt.html#navn-pa-retten ---- */
+function renderProduct() {
+  const root = $("#product-root");
+  if (!root) return;
+  const id = decodeURIComponent(location.hash.slice(1));
+  const cat = MENU.find((c) => c.items.some((i) => slug(i.name) === id));
+  if (!cat) { location.replace("meny.html"); return; }
+  const item = cat.items.find((i) => slug(i.name) === id);
+  const name = itemName(item);
+  document.title = `${name} | La Kokido`;
+
+  const crumbs = el("p", "product__crumbs");
+  const back = el("a", "", `← ${lang === "en" ? "Menu" : "Meny"}`);
+  back.href = "meny.html";
+  const catLink = el("a", "", cat[lang]);
+  catLink.href = `meny.html#${cat.id}`;
+  crumbs.append(back, el("span", "", "/"), catLink);
+  const head = el("div", "product__head");
+  head.append(crumbs, el("h1", "t-display", name));
+
+  const body = el("div", "product__desc");
+  if (item[lang]) body.append(el("p", "", item[lang]));
+  const find = el("a", "pill pill--red", lang === "en" ? "Find a restaurant" : "Finn restaurant");
+  find.href = "restauranter.html";
+  body.append(find);
+
+  const hero = el("section", "product");
+  hero.append(head, itemPhoto(item, "product__media"), body);
+
+  const more = el("section", "section section--beige product-more");
+  const wrap = el("div", "container");
+  const grid = el("ul", "mcat__grid mcat__grid--four");
+  grid.append(...cat.items.filter((i) => i !== item).map(menuCard));
+  wrap.append(el("h2", "t-display t-label", `${lang === "en" ? "More from" : "Mer fra"} ${cat[lang]}`), grid);
+  more.append(wrap);
+
+  root.replaceChildren(hero, ...(cat.items.length > 1 ? [more] : []));
+}
+addEventListener("hashchange", () => { if ($("#product-root")) { renderProduct(); scrollTo(0, 0); } });
 
 /* ---- Restaurantsiden ---- */
 function renderFilters() {
