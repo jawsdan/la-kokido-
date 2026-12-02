@@ -7,7 +7,7 @@ const CONTACT_EMAIL = "operator@example.com"; // TODO: bytt til Gmail-adressen d
 
 // Restauranter. Én linje per restaurant. order: valgfri lenke til nettbestilling.
 const LOCATIONS = [
-  { name: "Campino La Kokido", street: "Pindsleveien 11", city: "Sandefjord", country: "NO", map: "https://maps.app.goo.gl/hGhmecGaHLoZLDZF6", order: "https://campinopizza.agiorder.no/" },
+  { name: "Campino La Kokido", street: "Pindsleveien 11", city: "3221 Sandefjord", country: "NO", map: "https://www.google.com/maps/search/?api=1&query=Pindsleveien+11%2C+3221+Sandefjord%2C+Norway", order: "https://campinopizza.agiorder.no/" },
   { name: "Amigos La Kokido Fredrikstad", street: "Hollendergata 2", city: "1607 Fredrikstad", country: "NO", map: "https://maps.app.goo.gl/7BS56gHSAH2Eeyf37", order: "https://amigoskebab.no/" },
   { name: "Amigos La Kokido Rygge", street: "Ryggeraet 49", city: "1580 Rygge", country: "NO", map: "https://maps.app.goo.gl/YoYBwwg3MNhXcWaH6", order: "https://www.foodbooking.com/" },
   { name: "Kronstad La Kokido", street: "Bjørnsons gate 5", city: "Bergen", country: "NO", map: "https://maps.app.goo.gl/XXcqxjcdTrpKXDJ89" },
