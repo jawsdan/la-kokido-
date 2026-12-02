@@ -455,11 +455,15 @@ let audio = null;
 let lastHover = null;
 let lastBlip = 0;
 
-function wakeAudio() {
+// Starter lyden så tidlig nettleseren tillater det. Gir true når den faktisk kan spille.
+async function wakeAudio() {
   const Ctx = window.AudioContext || window.webkitAudioContext;
-  if (!Ctx || noSound) return;
+  if (!Ctx || noSound) return false;
   if (!audio) audio = new Ctx();
-  if (audio.state === "suspended") audio.resume();
+  if (audio.state === "running") return true;
+  // Er lyd fortsatt sperret, blir resume() hengende. Vent bare et øyeblikk.
+  await Promise.race([audio.resume().catch(() => {}), new Promise((r) => setTimeout(r, 120))]);
+  return audio.state === "running";
 }
 function blip(from, to, dur, vol) {
   if (!soundOn || !audio || audio.state !== "running") return;
@@ -487,12 +491,14 @@ if (noSound) {
     soundOn = !soundOn;
     soundBtn.setAttribute("aria-pressed", soundOn);
     try { localStorage.setItem("lk-sound", soundOn ? "on" : "off"); } catch {}
-    blip(520, 780, 0.09, 0.09);
+    wakeAudio().then((ok) => ok && blip(520, 780, 0.09, 0.09));
   });
   addEventListener("pointerdown", (e) => {
-    wakeAudio();
-    if (e.target.closest(CLICKABLE)) blip(300, 150, 0.08, 0.12);
+    const hit = e.target.closest(CLICKABLE);
+    wakeAudio().then((ok) => ok && hit && blip(300, 150, 0.08, 0.12));
   }, { capture: true, passive: true });
+  // Rulling og tastetrykk teller også som første berøring i flere nettlesere.
+  ["wheel", "touchend"].forEach((ev) => addEventListener(ev, wakeAudio, { capture: true, passive: true, once: true }));
   addEventListener("keydown", wakeAudio, { capture: true });
   document.addEventListener("pointerover", (e) => {
     if (e.pointerType !== "mouse") return;
@@ -500,12 +506,11 @@ if (noSound) {
     if (target === lastHover) return;
     lastHover = target;
     if (!target) return;
-    // Etter et sidebytte kan lyden fortsette uten nytt klikk hvis nettleseren tillater det.
-    if (!audio && navigator.userActivation?.hasBeenActive) wakeAudio();
     const t0 = performance.now();
     if (t0 - lastBlip < 45) return;
     lastBlip = t0;
-    blip(640, 900, 0.07, 0.06);
+    // Prøver alltid: noen nettlesere tillater lyd med en gang, andre først etter et klikk.
+    wakeAudio().then((ok) => ok && blip(640, 900, 0.07, 0.06));
   });
 }
 
