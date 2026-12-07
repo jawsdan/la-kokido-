@@ -35,7 +35,7 @@ const MENU = [
   { id: "sandwich", no: "Sandwich", en: "Sandwiches", items: [
     { name: "Classic Bro", img: "classic-bro", no: "Hamburgerbrød, kyllingfilet, salat, tomat, ost og mayo.", en: "Burger bun, chicken fillet, lettuce, tomato, cheese and mayo." },
     { name: "Chicken BBQ", img: "chicken-bbq-v3", no: "Hamburgerbrød, kyllingfilet, salat, sylteagurk, løkringer og bbq-saus.", en: "Burger bun, chicken fillet, lettuce, pickles, onion rings and BBQ sauce." },
-    { name: "Salsa Bro", no: "Hamburgerbrød, kyllingfilet, salsa, salat, tomat og mayo.", en: "Burger bun, chicken fillet, salsa, lettuce, tomato and mayo." },
+    { name: "Salsa Bro", img: "salsa-bro", no: "Hamburgerbrød, kyllingfilet, salsa, salat, tomat og mayo.", en: "Burger bun, chicken fillet, salsa, lettuce, tomato and mayo." },
   ] },
   { id: "meals", no: "Meals", en: "Meals", items: [
     { name: "Little Bro", img: "little-bro", no: "1 klubbe, 1 overlår og pommes frites.", en: "1 drumstick, 1 thigh and fries." },
