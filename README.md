@@ -20,3 +20,7 @@ Toppmeny, kontaktfelt og bunn er felles for alle sidene og ligger også i `site.
 ## Når du endrer `styles.css` eller `site.js`
 
 HTML-filene laster dem med et versjonsnummer (`styles.css?v=...`). Bytt tallet i alle HTML-filene når du endrer en av de to filene, ellers kan besøkende få den gamle versjonen fra nettleserens mellomlager.
+
+## Når du bytter et bilde
+
+Gi det nye bildet et nytt filnavn (for eksempel `chicken-bbq-v2.webp`) og oppdater navnet i `MENU` i `site.js`. Bruker du samme filnavn, kan besøkende få det gamle bildet fra nettleserens mellomlager.
